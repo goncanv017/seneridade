@@ -1,0 +1,25 @@
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = 'https://gsyfgusbjpnlyavpywjx.supabase.co'
+const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzeWZndXNianBubHlhdnB5d2p4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI5MDQxNjcsImV4cCI6MjA3ODQ4MDE2N30.X17B-ZO5I9fH3G2lCDE65E_d4W4fQuUgtJayPgf0fA8'
+const supabase = createClient(supabaseUrl, supabaseKey)
+
+export default async function handler(req, res) {
+  if (req.method === 'POST') {
+    const event = req.body
+
+    if(event.type === 'checkout.session.completed') {
+      const session = event.data.object
+      const email = session.customer_email
+      const plano = session.metadata.plano || 'desconhecido'
+
+      await supabase.from('pagamentos').insert([
+        { email, plano, pago: true }
+      ])
+    }
+
+    res.status(200).send('ok')
+  } else {
+    res.status(405).send('Método não permitido')
+  }
+}
